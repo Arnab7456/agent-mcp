@@ -1,0 +1,11 @@
+%dw 2.0
+
+type auto_220d9941_a4e0_4ab8_bf61_fa5d36ca13c2_Input_Payload = { _?: java_lang_Object {"class": "java.lang.Object",
+  "typeAlias": "Object",
+  "typeId": "java.lang.Object"} }
+type java_lang_Object = {|  |} {"class": "java.lang.Object",
+"typeAlias": "Object",
+"typeId": "java.lang.Object"}
+
+
+

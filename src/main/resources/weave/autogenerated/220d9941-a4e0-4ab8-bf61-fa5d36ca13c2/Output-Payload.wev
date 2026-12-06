@@ -1,0 +1,9 @@
+%dw 2.0
+
+type auto_220d9941_a4e0_4ab8_bf61_fa5d36ca13c2_Output_Payload = {|
+  id: Any, 
+  created: Any, 
+  errors?: Any, 
+  debug?: Any
+|}
+

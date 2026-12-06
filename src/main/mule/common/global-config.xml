@@ -1,0 +1,55 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<mule xmlns:ee="http://www.mulesoft.org/schema/mule/ee/core"
+	xmlns:mcp="http://www.mulesoft.org/schema/mule/mcp"
+	xmlns:http="http://www.mulesoft.org/schema/mule/http"
+	xmlns:salesforce="http://www.mulesoft.org/schema/mule/salesforce"
+	xmlns="http://www.mulesoft.org/schema/mule/core"
+	xmlns:doc="http://www.mulesoft.org/schema/mule/documentation"
+	xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://www.mulesoft.org/schema/mule/core http://www.mulesoft.org/schema/mule/core/current/mule.xsd
+http://www.mulesoft.org/schema/mule/salesforce http://www.mulesoft.org/schema/mule/salesforce/current/mule-salesforce.xsd
+http://www.mulesoft.org/schema/mule/http http://www.mulesoft.org/schema/mule/http/current/mule-http.xsd
+http://www.mulesoft.org/schema/mule/mcp http://www.mulesoft.org/schema/mule/mcp/current/mule-mcp.xsd
+http://www.mulesoft.org/schema/mule/ee/core http://www.mulesoft.org/schema/mule/ee/core/current/mule-ee.xsd">
+	<configuration-properties
+		doc:name="Configuration properties"
+		doc:id="e0834b5d-2a1e-471f-afdf-a6924a465b96"
+		file="app-config.properties" />
+	<salesforce:sfdc-config name="Salesforce_Config"
+		doc:name="Salesforce Config"
+		doc:id="f2dd025e-17a4-4e7b-911b-85e1e636faa4">
+		<salesforce:jwt-connection
+			consumerKey="${sf.account.consumerkey}"
+			keyStore="C:\Users\Arnab\AnypointStudio\Agent-mulesoft\agent-sapi\src\main\resources\keystore\mule-keystore.p12"
+			storePassword="${sf.account.storepassword}"
+			principal="arnabdascts@gmail.com"
+			certificateAlias="${sf.account.alias}" />
+	</salesforce:sfdc-config>
+	<http:listener-config name="HTTP_Listener_config"
+		doc:name="HTTP Listener config"
+		doc:id="c697e046-dcc9-4d99-b4c7-f6ed1e9ebb07">
+		<http:listener-connection host="0.0.0.0"
+			port="${http.port}" />
+	</http:listener-config>
+	<mcp:server-config name="MCP_Server"
+		doc:name="MCP Server" doc:id="ac62bf67-a698-4c7d-8719-017f04f749f9"
+		serverName="mule-sf-agent-sapi" serverVersion="1.0.0">
+		<mcp:streamable-http-server-connection
+			listenerConfig="HTTP_Listener_config"
+			mcpEndpointPath="/salesforce/mcp" />
+	</mcp:server-config>
+	<error-handler name="global-configError_Handler" doc:id="1122c735-e92e-4b8e-b080-ff772069056a" >
+		<on-error-propagate enableNotifications="true" logException="true" doc:name="On Error Propagate" doc:id="418022c9-60fa-4261-9739-9f15a33e6afb" type="ANY">
+			<ee:transform doc:name="Transform Message" doc:id="071ac531-1045-42ce-976c-888a2567dc7f" >
+				<ee:message >
+					<ee:set-payload ><![CDATA[%dw 2.0
+output application/json
+---
+{
+	"error" : "error logged into global error handeler logged"
+}]]></ee:set-payload>
+				</ee:message>
+			</ee:transform>
+		</on-error-propagate>
+	</error-handler>
+</mule>

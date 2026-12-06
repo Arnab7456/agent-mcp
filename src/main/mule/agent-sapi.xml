@@ -1,0 +1,101 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<mule xmlns:mcp="http://www.mulesoft.org/schema/mule/mcp"
+	xmlns:salesforce="http://www.mulesoft.org/schema/mule/salesforce"
+	xmlns:db="http://www.mulesoft.org/schema/mule/db"
+	xmlns:ee="http://www.mulesoft.org/schema/mule/ee/core"
+	xmlns="http://www.mulesoft.org/schema/mule/core"
+	xmlns:doc="http://www.mulesoft.org/schema/mule/documentation"
+	xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+	xsi:schemaLocation="http://www.mulesoft.org/schema/mule/core http://www.mulesoft.org/schema/mule/core/current/mule.xsd
+http://www.mulesoft.org/schema/mule/ee/core http://www.mulesoft.org/schema/mule/ee/core/current/mule-ee.xsd
+http://www.mulesoft.org/schema/mule/db http://www.mulesoft.org/schema/mule/db/current/mule-db.xsd
+http://www.mulesoft.org/schema/mule/salesforce http://www.mulesoft.org/schema/mule/salesforce/current/mule-salesforce.xsd
+http://www.mulesoft.org/schema/mule/mcp http://www.mulesoft.org/schema/mule/mcp/current/mule-mcp.xsd">
+	<flow name="agent-sapiFlow"
+		doc:id="03dd393b-732d-4b4d-961b-978c13cb2188">
+		<mcp:tool-listener
+			doc:name="MCP Server - Tool Listener"
+			doc:id="a3a4d86c-a68f-469d-a0c7-6d1545f4f477" config-ref="MCP_Server"
+			name="create-account">
+			<mcp:description><![CDATA[Create a new Salesforce Account. Only "name" is required; phone, website, industry, email and a structured billingAddress are optional. Returns the created account (with its new Id) and HTTP 281 on success. This
+WRITE operation it permanently creates record in Salesforce.]]></mcp:description>
+			<mcp:parameters-schema><![CDATA[{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "CreateSalesforceAccount",
+  "description": "WRITE operation — permanently creates an Account record in Salesforce.",
+  "type": "object",
+  "properties": {
+    "name": {
+      "type": "string",
+      "description": "Account Name. Required."
+    },
+    "phone": {
+      "type": "string",
+      "description": "Account phone number."
+    },
+    "website": {
+      "type": "string",
+      "description": "Account website URL."
+    },
+    "industry": {
+      "type": "string",
+      "description": "Industry classification."
+    },
+    "email": {
+      "type": "string",
+      "format": "email",
+      "description": "Email address (stored in the Email__c custom field)."
+    },
+    "billingAddress": {
+      "type": "object",
+      "description": "Billing address. All sub-fields optional.",
+      "properties": {
+        "street": {
+          "type": "string"
+        },
+        "city": {
+          "type": "string"
+        },
+        "state": {
+          "type": "string"
+        },
+        "postalCode": {
+          "type": "string"
+        },
+        "country": {
+          "type": "string"
+        }
+      },
+      "additionalProperties": false
+    }
+  },
+  "required": ["name"],
+  "additionalProperties": false
+}]]></mcp:parameters-schema>
+			<mcp:responses>
+				<mcp:text-tool-response-content
+					text="#[payload.^raw]" />
+			</mcp:responses>
+		</mcp:tool-listener>
+		<flow-ref doc:name="invoke-agent-sapi-subflow"
+			doc:id="1391532e-1dd1-4e96-a39a-d8a94f94e963"
+			name="agent-sapi-subflow" />
+		<error-handler ref="global-configError_Handler" />
+	</flow>
+	<sub-flow name="agent-sapi-subflow" doc:id="220d9941-a4e0-4ab8-bf61-fa5d36ca13c2" >
+		<ee:transform doc:name="Transform Message" doc:id="8a74b21a-a77c-4d30-a78b-4e08772a790c" >
+			<ee:message >
+				<ee:set-payload resource="dwl/sf-agent/p-sf-account-req.dwl" />
+			</ee:message>
+		</ee:transform>
+		<until-successful maxRetries="${agent.database.retries.count}" doc:name="Until Successful" doc:id="f92dd890-ff2c-4d6c-ad59-779ddbd4bdb4" millisBetweenRetries="${agent.database.retries.seconds}">
+			<salesforce:create doc:name="Create" doc:id="7c55e809-1b1e-403d-85d1-6652d73d34c7" config-ref="Salesforce_Config" type="Account"/>
+		</until-successful>
+		<ee:transform doc:name="Transform Message" doc:id="70c8665d-4f14-4870-9ba8-427b4000b343" >
+			<ee:message >
+				<ee:set-payload resource="dwl/sf-agent/p-sf-account-res.dwl" />
+			</ee:message>
+		</ee:transform>
+	</sub-flow>
+</mule>
